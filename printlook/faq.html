@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ – Printlook</title>
+<meta name="description" content="Answers about Printlook: thumbnails in Finder, file formats, colors, print time.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="icon.png" width="36" height="36" alt="">Printlook</a>
+  <nav><a href="index.html">Home</a></nav>
+</header>
+<main class="text">
+<h1>FAQ</h1>
+<h2>There are no 3MF thumbnails in Finder</h2>
+<ol>
+  <li>Open Printlook at least once: macOS then adds its thumbnails and Quick Look preview.</li>
+  <li>In the welcome window, click “Extension Settings…” and check that the Printlook extensions are turned on.</li>
+  <li>If another app also makes 3MF thumbnails, macOS may choose that one. Turn it off or remove it.</li>
+  <li>Folders you have already viewed may not update right away. Logging out of macOS and back in helps.</li>
+</ol>
+<h2>Why do STL and OBJ look different in Finder?</h2>
+<p>macOS shows those itself. Printlook opens STL and OBJ in its own window.</p>
+<h2>How do I open files in Printlook with a double click?</h2>
+<p>Select a file in Finder and press ⌘I. Under “Open with”, choose Printlook, then click “Change All…” and confirm. You can switch back to your slicer the same way.</p>
+<h2>Why are print time and weight missing?</h2>
+<p>The slicer writes them when it slices the model. Printlook shows them for files sliced in Bambu Studio and saved with the result.</p>
+<h2>Why are there no colors?</h2>
+<p>Printlook doesn’t show colors in STL files. In OBJ files it shows vertex colors only; materials from a separate MTL file are not loaded.</p>
+<h2>The size is wrong, or the model is lying on its side</h2>
+<p>STL and OBJ files don’t say which units they use or which way is up. Printlook assumes millimeters and the Z axis pointing up, as is usual in 3D printing.</p>
+<h2>Can I edit, slice or print?</h2>
+<p>No, Printlook only shows models. The “Open In” button sends the file to your slicer.</p>
+<h2>Still need help?</h2>
+<p>Write to <a href="mailto:support@sergeishere.com">support@sergeishere.com</a>. Include your macOS version and your Printlook version (Printlook menu → About Printlook). If a particular file won’t open, attach it if you are able to share it.</p>
+</main>
+<footer>
+  <span>© 2026 Sergey Dmitriev</span>
+  <nav><a href="faq.html">FAQ</a><a href="privacy.html">Privacy Policy</a></nav>
+  <p class="legal">Apple, the Apple logo, Mac, macOS and Finder are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.</p>
+</footer>
+</body>
+</html>
