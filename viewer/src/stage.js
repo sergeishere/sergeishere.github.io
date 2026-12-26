@@ -109,6 +109,15 @@ export class Stage {
   zoom(factor) { const r = this.current.radius; this.camera = { ...this.camera, distance: clamp(this.camera.distance * factor, r * 1.5, r * 14) }; this.touched(); }
 
   // Мышь, трекпад, пальцы, клавиатура
+  /** Попадает ли точка экрана в прямоугольник модели с запасом на палец. */
+  covers({ clientX, clientY }) {
+    const box = this.canvas.getBoundingClientRect(), [cx, cy, cz] = this.current.center, spare = 20; let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+    for (const [px, py, pz] of this.current.points) {
+      const p = new Vector3(px + cx, py + cy, pz + cz).applyMatrix4(this.uniforms.viewProjection.value), x = box.left + (p.x + 1) / 2 * box.width, y = box.top + (1 - p.y) / 2 * box.height;
+      l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+    }
+    return clientX > l - spare && clientX < r + spare && clientY > t - spare && clientY < b + spare;
+  }
   listen() {
     const c = this.canvas, on = (n, f, o) => c.addEventListener(n, f, o); let engaged = false, last = 0;
     on('pointerdown', e => { if (!this.current) return; engaged = true; try { c.setPointerCapture(e.pointerId); } catch {} this.pointers.set(e.pointerId, [e.clientX, e.clientY]); this.speed = 0; this.touched(); c.classList.add('grabbing'); });
@@ -121,6 +130,16 @@ export class Stage {
       } else if (e.shiftKey || e.buttons & 6) this.pan(dx, dy);
       else { const now = performance.now(), dt = Math.max(8, now - last); this.speed = this.speed * 0.6 + -dx * 0.009 / dt * 400; last = now; this.moved = now; this.orbit(dx, dy); }
       all.set(e.pointerId, [e.clientX, e.clientY]);
+    });
+    // Палец на модели вращает её в любую сторону, на пустом фоне — листает страницу (touch-action: pan-y). Двойное касание браузер после этого не сообщает, считаем сами.
+    let tapped = 0, start = null;
+    on('touchstart', e => {
+      const [touch, other] = e.touches; start = null; if (!this.current || !(other || this.covers(touch))) return;
+      e.preventDefault(); if (other) tapped = 0; else start = [touch.clientX, touch.clientY];
+    }, { passive: false });
+    on('touchend', e => {
+      const touch = e.changedTouches[0], still = start && Math.hypot(touch.clientX - start[0], touch.clientY - start[1]) < 10, now = performance.now(); start = null;
+      if (still && now - tapped < 350) { tapped = 0; this.goHome(); } else tapped = still ? now : 0;
     });
     const up = e => { if (!this.pointers.delete(e.pointerId)) return; if (performance.now() - (this.moved ?? 0) > 60 || this.calm.matches) this.speed = 0; if (!this.pointers.size) c.classList.remove('grabbing'); this.touched(); };
     on('pointerup', up); on('pointercancel', up); on('contextmenu', e => e.preventDefault()); on('dblclick', () => this.goHome());
