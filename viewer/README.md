@@ -1,6 +1,6 @@
 # Printlook viewer
 
-The live 3D window on the [Printlook page](https://sergeishere.github.io/printlook/): three.js for the model, [Glisse](https://glisse.kelvinzhang.com) for the controls.
+The live 3D window on the [Printlook page](https://sergeishere.com/printlook/): three.js for the model, [Glisse](https://glisse.kelvinzhang.com) for the controls.
 
 ```sh
 npm install
