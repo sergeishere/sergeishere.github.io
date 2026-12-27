@@ -1,0 +1,18 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Framingo</title>
+        <item>
+            <title>1.0</title>
+            <pubDate>Sun, 27 Dec 2026 04:34:16 +0300</pubDate>
+            <link>https://sergeishere.com/framingo/</link>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[- First public release.
+]]></description>
+            <enclosure url="https://github.com/sergeishere/sergeishere.github.io/releases/download/framingo-1.0/Framingo.dmg" length="2353501" type="application/octet-stream" sparkle:edSignature="nOjM66p+ojbLmYITAs05bf6arm3S1vMFxEqe7zBXgtjlKQX2/IcCrNv6E5+oqvCDijuBvFwE/7UAuRGHHqTTAA=="/>
+        </item>
+    </channel>
+</rss>
