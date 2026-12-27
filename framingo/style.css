@@ -1,0 +1,104 @@
+:root {
+  color-scheme: light dark;
+  --ground: #f6f6f4; --ground-low: #e9e9e6; --ink: #1b1b1e; --soft: #5c5c63; --line: #d9d9d5;
+  --card: #fff; --edge: #c4c4c0; --glass: rgb(255 255 255 / .82); --glyph: #55555c;
+  --pink: #e5005a; --pink-ink: #d10052; --shadow: rgb(60 0 25 / .2);
+  --gap: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1c1c1e; --ground-low: #131314; --ink: #f4f4f2; --soft: #a9a9ae; --line: #37373a;
+    --card: #242427; --edge: #515156; --glass: rgb(58 58 62 / .86); --glyph: #d0d0d4;
+    --pink: #ff2e7e; --pink-ink: #ff6fa5; --shadow: rgb(0 0 0 / .5);
+  }
+}
+* { box-sizing: border-box; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100%; display: flex; flex-direction: column;
+  background: linear-gradient(var(--ground), var(--ground-low)) fixed; color: var(--ink);
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+/* The area the window can't leave: the whole page above the footer. */
+.screen { position: relative; flex: 1; min-height: 640px; }
+
+.window {
+  position: absolute; container-type: inline-size;
+  border: 2px solid var(--edge); border-radius: 16px; background: var(--card); box-shadow: 0 20px 50px -12px var(--shadow);
+  transition: left .45s cubic-bezier(.3, 1.2, .4, 1), top .45s cubic-bezier(.3, 1.2, .4, 1), width .45s cubic-bezier(.3, 1.2, .4, 1), height .45s cubic-bezier(.3, 1.2, .4, 1);
+}
+.window[data-place="large"] { --w: max(80%, min(600px, 100% - 2 * var(--gap))); --h: max(80%, min(420px, 100% - 2 * var(--gap))); }
+.window[data-place="center"] { --w: min(600px, 100% - 2 * var(--gap)); --h: min(420px, 100% - 2 * var(--gap)); }
+.window[data-place="center"], .window[data-place="large"] { left: calc((100% - var(--w)) / 2); top: calc((100% - var(--h)) / 2); width: var(--w); height: var(--h); }
+.window[data-place="left"], .window[data-place="right"] { top: var(--gap); width: calc(50% - 1.5 * var(--gap)); height: calc(100% - 2 * var(--gap)); }
+.window[data-place="left"] { left: var(--gap); }
+.window[data-place="right"] { left: calc(50% + .5 * var(--gap)); }
+.window[data-place="top"], .window[data-place="bottom"] { left: var(--gap); width: calc(100% - 2 * var(--gap)); height: calc(50% - 1.5 * var(--gap)); }
+.window[data-place="top"] { top: var(--gap); }
+.window[data-place="bottom"] { top: calc(50% + .5 * var(--gap)); }
+.window[data-place="corner"] { left: calc(50% + .5 * var(--gap)); top: calc(50% + .5 * var(--gap)); width: calc(50% - 1.5 * var(--gap)); height: calc(50% - 1.5 * var(--gap)); }
+.window[data-place="fill"] { left: var(--gap); top: var(--gap); width: calc(100% - 2 * var(--gap)); height: calc(100% - 2 * var(--gap)); }
+
+.lights { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .18); }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #28c840; }
+
+/* The activation zone, taller than in the app so it can be seen. */
+.zone { position: absolute; left: 35%; top: 0; width: 30%; height: 20px; padding: 0; border: 0; border-radius: 0 0 10px 10px; background: color-mix(in srgb, var(--pink) 16%, transparent); cursor: default; transition: background .15s; }
+.open .zone { background: color-mix(in srgb, var(--pink) 30%, transparent); }
+.fresh .zone { animation: call 1.8s ease-in-out infinite; }
+@keyframes call { 50% { background: color-mix(in srgb, var(--pink) 34%, transparent); } }
+
+/* The left margin grows with the window: 7% of the width in a small one, a quarter in a large one. */
+.content { position: absolute; inset: 24px 0 0; padding: 0 clamp(16px, 7cqw, 44px) 16px clamp(16px, max(7cqw, 44cqw - 220px), 25cqw); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.hint { position: absolute; left: 0; right: 0; top: 6px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--pink-ink); font-size: 14px; font-weight: 600; transition: opacity .15s; }
+.open .hint { opacity: 0; }
+.coarse { display: none; }
+@media (hover: none) { .fine { display: none; } .coarse { display: inline; } }
+.brand { display: flex; align-items: center; gap: clamp(8px, 2.6cqw, 16px); margin: 20px 0 0 -4px; }
+.brand img { display: block; width: clamp(44px, 12cqw, 72px); height: auto; }
+h1 { margin: 0; font-size: clamp(26px, 8.4cqw, 50px); line-height: 1.05; letter-spacing: -.03em; }
+.lead { margin: 14px 0 0; font-size: clamp(15px, 3.4cqw, 19px); line-height: 1.45; max-width: 32em; text-wrap: pretty; }
+.more { margin: 10px 0 0; font-size: 15px; color: var(--soft); max-width: 36em; text-wrap: pretty; }
+.download { display: flex; align-items: center; align-self: flex-start; flex: none; gap: 8px; height: 40px; margin-top: 22px; padding: 0 18px 0 13px; border-radius: 20px; background: var(--ink); color: var(--ground); font-size: 15px; font-weight: 600; text-decoration: none; transition: background .15s; }
+.download:hover { background: #e5005a; color: #fff; }
+.version { font-weight: 400; opacity: .7; }
+.version:empty { display: none; }
+.short .more { display: none; }
+.short .brand { margin-top: 12px; }
+.short .download { margin-top: 14px; }
+@container (max-width: 300px) { .more { display: none; } }
+
+.panel {
+  position: absolute; z-index: 1; left: 50%; bottom: calc(100% + 8px); display: flex; gap: 2px; padding: 4px 6px;
+  border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px var(--shadow);
+  opacity: 0; visibility: hidden; transform: translateX(calc(-50% + var(--shift, 0px))); transition: opacity .13s, visibility .13s;
+}
+.inside .panel { bottom: auto; top: 6px; }
+/* Visible at once, not after a transition step: hidden buttons can't take focus. */
+.open .panel { opacity: 1; visibility: visible; transition: opacity .13s; }
+.panel button { position: relative; display: block; padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--glyph); cursor: pointer; }
+.panel button:hover, .panel button:focus-visible { color: var(--pink-ink); }
+.panel button:active { background: color-mix(in srgb, var(--ink) 14%, transparent); transform: scale(.95); }
+.panel button:focus-visible { outline-offset: -2px; }
+.panel svg { display: block; width: 36px; height: 24px; }
+.panel span { position: absolute; left: 50%; top: calc(100% + 1px); translate: -50%; padding: 2px 8px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--soft); font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; }
+.panel button:hover span, .panel button:focus-visible span { opacity: 1; }
+.tall { display: none !important; }
+
+footer { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 8px 18px 16px; font-size: 13px; color: var(--soft); }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* On a narrow page halves go above each other: side by side they'd be too thin. */
+@media (max-width: 640px) {
+  .wide { display: none !important; }
+  .tall { display: block !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .window, .panel { transition: none; }
+  .fresh .zone { animation: none; }
+}
