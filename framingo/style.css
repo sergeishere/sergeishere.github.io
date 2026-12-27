@@ -13,12 +13,18 @@
   }
 }
 * { box-sizing: border-box; }
-html { height: 100%; -webkit-text-size-adjust: 100%; }
+/* The gradient ends in the color of the page itself, which goes on under the
+   browser's bars. */
+html { height: 100%; background: var(--ground-low); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100%; display: flex; flex-direction: column;
-  background: linear-gradient(var(--ground), var(--ground-low)) fixed; color: var(--ink);
+  /* The page covers the whole screen, its content keeps to the safe area. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background: linear-gradient(var(--ground), var(--ground-low)); color: var(--ink);
   font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
+/* Nothing should fade or fly in while the page is still loading. */
+body:not(.ready) * { transition: none !important; }
 :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 
 /* The area the window can't leave: the whole page above the footer. */
@@ -29,15 +35,12 @@ body {
   border: 2px solid var(--edge); border-radius: 16px; background: var(--card); box-shadow: 0 20px 50px -12px var(--shadow);
   transition: left .45s cubic-bezier(.3, 1.2, .4, 1), top .45s cubic-bezier(.3, 1.2, .4, 1), width .45s cubic-bezier(.3, 1.2, .4, 1), height .45s cubic-bezier(.3, 1.2, .4, 1);
 }
-.window[data-place="large"] { --w: max(80%, min(600px, 100% - 2 * var(--gap))); --h: max(80%, min(420px, 100% - 2 * var(--gap))); }
-.window[data-place="center"] { --w: min(600px, 100% - 2 * var(--gap)); --h: min(420px, 100% - 2 * var(--gap)); }
+.window[data-place="large"] { --w: max(80%, min(600px, 100% - 2 * var(--gap))); --h: max(80%, min(460px, 100% - 2 * var(--gap))); }
+.window[data-place="center"] { --w: min(600px, 100% - 2 * var(--gap)); --h: min(460px, 100% - 2 * var(--gap)); }
 .window[data-place="center"], .window[data-place="large"] { left: calc((100% - var(--w)) / 2); top: calc((100% - var(--h)) / 2); width: var(--w); height: var(--h); }
 .window[data-place="left"], .window[data-place="right"] { top: var(--gap); width: calc(50% - 1.5 * var(--gap)); height: calc(100% - 2 * var(--gap)); }
 .window[data-place="left"] { left: var(--gap); }
 .window[data-place="right"] { left: calc(50% + .5 * var(--gap)); }
-.window[data-place="top"], .window[data-place="bottom"] { left: var(--gap); width: calc(100% - 2 * var(--gap)); height: calc(50% - 1.5 * var(--gap)); }
-.window[data-place="top"] { top: var(--gap); }
-.window[data-place="bottom"] { top: calc(50% + .5 * var(--gap)); }
 .window[data-place="corner"] { left: calc(50% + .5 * var(--gap)); top: calc(50% + .5 * var(--gap)); width: calc(50% - 1.5 * var(--gap)); height: calc(50% - 1.5 * var(--gap)); }
 .window[data-place="fill"] { left: var(--gap); top: var(--gap); width: calc(100% - 2 * var(--gap)); height: calc(100% - 2 * var(--gap)); }
 
@@ -56,21 +59,24 @@ body {
 .content { position: absolute; inset: 24px 0 0; padding: 0 clamp(16px, 7cqw, 44px) 16px clamp(16px, max(7cqw, 44cqw - 220px), 25cqw); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
 .hint { position: absolute; left: 0; right: 0; top: 6px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--pink-ink); font-size: 14px; font-weight: 600; transition: opacity .15s; }
 .open .hint { opacity: 0; }
-.coarse { display: none; }
-@media (hover: none) { .fine { display: none; } .coarse { display: inline; } }
-.brand { display: flex; align-items: center; gap: clamp(8px, 2.6cqw, 16px); margin: 20px 0 0 -4px; }
-.brand img { display: block; width: clamp(44px, 12cqw, 72px); height: auto; }
-h1 { margin: 0; font-size: clamp(26px, 8.4cqw, 50px); line-height: 1.05; letter-spacing: -.03em; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 20px 0 0 -3px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.brand img { display: block; width: 44px; height: auto; clip-path: inset(1px round 10px); }
+h1 { margin: 14px 0 0; font-size: clamp(22px, 8.2cqw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; }
 .lead { margin: 14px 0 0; font-size: clamp(15px, 3.4cqw, 19px); line-height: 1.45; max-width: 32em; text-wrap: pretty; }
-.more { margin: 10px 0 0; font-size: 15px; color: var(--soft); max-width: 36em; text-wrap: pretty; }
 .download { display: flex; align-items: center; align-self: flex-start; flex: none; gap: 8px; height: 40px; margin-top: 22px; padding: 0 18px 0 13px; border-radius: 20px; background: var(--ink); color: var(--ground); font-size: 15px; font-weight: 600; text-decoration: none; transition: background .15s; }
-.download:hover { background: #e5005a; color: #fff; }
+@media (hover: hover) { .download:hover { background: #e5005a; color: #fff; } }
+.download:active { background: #e5005a; color: #fff; }
 .version { font-weight: 400; opacity: .7; }
 .version:empty { display: none; }
-.short .more { display: none; }
-.short .brand { margin-top: 12px; }
+.needs { margin: 10px 0 0; text-wrap: balance; font-size: 13px; line-height: 1.4; color: var(--soft); }
+/* Less height: first the text gets shorter, then everything gets smaller. */
+.snug .more { display: none; }
+.snug h1 { font-size: clamp(22px, 8.2cqw, 44px); }
+.short .brand { margin-top: 10px; font-size: 18px; }
+.short .brand img { width: 32px; }
+.short h1 { margin-top: 8px; font-size: clamp(20px, 4.4cqw, 28px); }
+.short .lead { margin-top: 8px; }
 .short .download { margin-top: 14px; }
-@container (max-width: 300px) { .more { display: none; } }
 
 .panel {
   position: absolute; z-index: 1; left: 50%; bottom: calc(100% + 8px); display: flex; gap: 2px; padding: 4px 6px;
@@ -88,15 +94,33 @@ h1 { margin: 0; font-size: clamp(26px, 8.4cqw, 50px); line-height: 1.05; letter-
 .panel svg { display: block; width: 36px; height: 24px; }
 .panel span { position: absolute; left: 50%; top: calc(100% + 1px); translate: -50%; padding: 2px 8px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--soft); font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; }
 .panel button:hover span, .panel button:focus-visible span { opacity: 1; }
-.tall { display: none !important; }
 
 footer { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 8px 18px 16px; font-size: 13px; color: var(--soft); }
 .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
-/* On a narrow page halves go above each other: side by side they'd be too thin. */
-@media (max-width: 640px) {
-  .wide { display: none !important; }
-  .tall { display: block !important; }
+.cursor { display: none; }
+
+/* Phones and tablets: a still picture with the panel open and a pointer drawn
+   where it would be. Same query as in demo.js. */
+@media (hover: none), (max-width: 640px) {
+  /* The panel and the window together sit in the middle of what the browser's
+     bars leave visible, above the footer. */
+  body { min-height: 100vh; min-height: 100svh; background: none; } /* Safari paints its bars in the page's flat color */
+  .screen { --panel: 44px; display: flex; flex-direction: column; justify-content: center; flex: 1 0 auto; min-height: 0; padding: 12px var(--gap); }
+  .window[data-place] { position: relative; left: auto; top: auto; flex: none; width: 100%; max-width: 600px; height: auto; margin: calc(var(--panel) + 8px) auto 0; box-shadow: 0 14px 30px -14px var(--shadow); transition: none; }
+  /* No gap of its own, only enough to clear the home indicator where there is one. */
+  footer { padding-bottom: max(0px, env(safe-area-inset-bottom) - 12px); }
+  /* iOS bounces even a page that fits; scrolling stays only where it is needed. */
+  html { overscroll-behavior: none; }
+  html.fits { overflow: hidden; }
+  .content { position: static; padding-top: 40px; padding-bottom: 28px; }
+  .brand { margin-top: 10px; }
+  .zone { animation: none !important; background: color-mix(in srgb, var(--pink) 30%, transparent); }
+  .hint { display: none; }
+  .cursor { display: block; position: absolute; z-index: 2; left: 50%; top: 8px; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .35)); }
+  .panel { height: var(--panel); opacity: 1; visibility: visible; transition: none; }
+  .panel button { padding: 6px 5px; }
+  .panel svg { width: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .window, .panel { transition: none; }

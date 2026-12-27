@@ -1,25 +1,22 @@
 // A model of the app: the panel appears when the pointer comes near the window's
 // top edge, sits above the window if there is room and inside it otherwise.
 const presets = [
-  // place, name, filled part of the icon [x, y, width, height] in 36 × 24, layout it belongs to
-  ["left", "Left Half", [4, 4, 13, 16], "wide"],
-  ["right", "Right Half", [19, 4, 13, 16], "wide"],
-  ["top", "Top Half", [4, 4, 28, 7], "tall"],
-  ["bottom", "Bottom Half", [4, 13, 28, 7], "tall"],
-  ["center", "Center", [11, 7, 14, 10], ""],
-  ["large", "Large", [7, 5, 22, 14], ""],
-  ["corner", "Bottom Right", [19, 13, 13, 7], "wide"],
-  ["fill", "Fill", [4, 4, 28, 16], ""],
+  // place, name, filled part of the icon [x, y, width, height] in 36 × 24
+  ["left", "Left Half", [4, 4, 13, 16]],
+  ["right", "Right Half", [19, 4, 13, 16]],
+  ["center", "Center", [11, 7, 14, 10]],
+  ["large", "Large", [7, 5, 22, 14]],
+  ["corner", "Bottom Right", [19, 13, 13, 7]],
+  ["fill", "Fill", [4, 4, 28, 16]],
 ];
 const APPROACH = 14; // how close the pointer has to come to the zone
 const KEEP = 10; // how far it may stray while the panel is open
 
 const [screen_, win, zone, panel, status_] = ["screen", "window", "zone", "panel", "status"].map((id) => document.getElementById(id));
 
-for (const [place, name, [x, y, w, h], layout] of presets) {
+for (const [place, name, [x, y, w, h]] of presets) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = layout;
   button.innerHTML = `<svg viewBox="0 0 36 24" aria-hidden="true"><rect x="1" y="1" width="34" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="currentColor"/></svg><span>${name}</span>`;
   button.addEventListener("click", (event) => {
     close();
@@ -31,10 +28,23 @@ for (const [place, name, [x, y, w, h], layout] of presets) {
   panel.append(button);
 }
 
+// On phones and tablets the page is a still picture: the styles keep the panel
+// open and nothing reacts. Same query as in style.css.
+const still = matchMedia("(hover: none), (max-width: 640px)");
+function setMode() {
+  close();
+  zone.disabled = still.matches;
+  if (still.matches) {
+    win.classList.remove("inside", "snug", "short");
+    panel.style.removeProperty("--shift");
+  }
+  win.dataset.place = "center";
+}
+
 const isOpen = () => win.classList.contains("open");
 
 function open() {
-  if (isOpen()) return;
+  if (still.matches || isOpen()) return;
   const area = screen_.getBoundingClientRect();
   const frame = win.getBoundingClientRect();
   const half = panel.offsetWidth / 2;
@@ -71,17 +81,32 @@ document.addEventListener("pointermove", (event) => {
     close();
   }
 });
-document.addEventListener("pointerdown", (event) => { if (!win.contains(event.target)) close(); });
+document.addEventListener("pointerdown", (event) => { if (!panel.contains(event.target) && !zone.contains(event.target)) close(); });
 document.documentElement.addEventListener("pointerleave", (event) => { if (event.pointerType !== "touch" && !panel.contains(document.activeElement)) close(); });
 zone.addEventListener("click", (event) => {
   open();
-  if (event.detail === 0) [...panel.children].find((button) => button.offsetParent)?.focus();
+  if (event.detail === 0) panel.firstElementChild.focus();
 });
 win.addEventListener("keydown", (event) => { if (event.key === "Escape" && isOpen()) { close(); zone.focus(); } });
 panel.addEventListener("focusout", (event) => { if (event.relatedTarget && !panel.contains(event.relatedTarget)) close(); });
 
-new ResizeObserver(() => win.classList.toggle("short", win.clientHeight < 340)).observe(win);
+new ResizeObserver(() => {
+  win.classList.toggle("snug", !still.matches && win.clientHeight < 430);
+  win.classList.toggle("short", !still.matches && win.clientHeight < 340);
+}).observe(win);
+// The still page doesn't scroll when all of it is visible. The body is at least as
+// tall as the visible area (see style.css), so a taller one means it doesn't fit.
+function checkFit() {
+  const { minHeight } = getComputedStyle(document.body);
+  document.documentElement.classList.toggle("fits", still.matches && document.body.offsetHeight <= Math.ceil(parseFloat(minHeight)));
+}
+new ResizeObserver(checkFit).observe(document.body);
+addEventListener("resize", checkFit);
+still.addEventListener("change", checkFit);
 win.classList.add("fresh");
+still.addEventListener("change", setMode);
+setMode();
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
 
 // The update feed knows the current version and the exact file.
 fetch("appcast.xml").then((response) => (response.ok ? response.text() : Promise.reject())).then((text) => {
